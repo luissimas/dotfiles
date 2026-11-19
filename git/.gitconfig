@@ -1,0 +1,37 @@
+[trailer "llm"]
+	key = Assisted-by
+	cmd = echo LLM
+	where = before
+	ifexists = doNothing
+[init]
+	defaultBranch = main
+[checkout]
+	defaultRemote = origin
+[push]
+	autoSetupRemote = true
+[pull]
+	rebase = true
+[fetch]
+	prune = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[rebase]
+	updateRefs = true
+	autoSquash = true
+	autoStash = true
+[rerere]
+	enabled = true
+	autoUpdate = true
+[merge]
+	conflictstyle = zdiff3
+[commit]
+	verbose = true
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	colorMovedWS = allow-indentation-change
+# Machine-specific settings (user name and email), not tracked
+[include]
+	path = ~/.gitconfig.local
