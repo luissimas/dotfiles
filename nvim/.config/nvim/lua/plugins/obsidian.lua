@@ -5,14 +5,16 @@ local daily_directory = journal_directory .. "/Daily"
 local weekly_directory = journal_directory .. "/Weekly"
 local weekly_date_format = "GGGG-[W]WW"
 
--- Open the current week's note, creating it from the template if needed.
-local function open_weekly_note()
-  local Note = require("obsidian.note")
+local function weekly_note_path(id)
   local Path = require("obsidian.path")
-  local util = require("obsidian.util")
+  return Path.new(Obsidian.dir) / weekly_directory / (id .. ".md")
+end
 
-  local id = tostring(util.format_date(os.time(), weekly_date_format))
-  local note_path = Path.new(Obsidian.dir) / weekly_directory / (id .. ".md")
+-- Open the week's note, creating it from the template if needed.
+local function open_weekly_note(id)
+  local Note = require("obsidian.note")
+
+  local note_path = weekly_note_path(id)
 
   local note
   if note_path:is_file() then
@@ -30,6 +32,37 @@ local function open_weekly_note()
     note:write()
   end
   note:open()
+end
+
+-- Pick between previous, current and next week's notes. The first entry
+-- (previous week) is selected by default.
+local function pick_weekly_note()
+  local util = require("obsidian.util")
+
+  local weeks = {
+    { offset = -1, tag = "@previous" },
+    { offset = 0, tag = "@current" },
+    { offset = 1, tag = "@next" },
+  }
+
+  local entries = {}
+  for _, week in ipairs(weeks) do
+    local datetime = os.time() + (week.offset * 7 * 24 * 3600)
+    local id = tostring(util.format_date(datetime, weekly_date_format))
+    local note_path = weekly_note_path(id)
+    local label = id .. " " .. week.tag
+    if not note_path:is_file() then
+      label = label .. " ➡️ create"
+    end
+    entries[#entries + 1] = { user_data = { id = id }, text = label, filename = tostring(note_path) }
+  end
+
+  Obsidian.picker.pick(entries, {
+    prompt_title = "Weeklies",
+    callback = function(entry)
+      open_weekly_note(entry.user_data.id)
+    end,
+  })
 end
 
 return {
@@ -150,7 +183,7 @@ return {
     { "<leader>og", "<cmd>Obsidian search<CR>", desc = "[G]rep" },
     { "<leader>ot", "<cmd>Obsidian template<CR>", desc = "Insert [T]emplate" },
     { "<leader>od", "<cmd>Obsidian dailies<CR>", desc = "Open [D]ailies" },
-    { "<leader>ow", open_weekly_note, desc = "Open [W]eekly" },
+    { "<leader>ow", pick_weekly_note, desc = "Open [W]eekly" },
     {
       "<CR>",
       function()
