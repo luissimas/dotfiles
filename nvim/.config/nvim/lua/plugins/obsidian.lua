@@ -40,9 +40,9 @@ local function pick_weekly_note()
   local util = require("obsidian.util")
 
   local weeks = {
-    { offset = -1, tag = "@previous" },
     { offset = 0, tag = "@current" },
     { offset = 1, tag = "@next" },
+    { offset = -1, tag = "@previous" },
   }
 
   local entries = {}
